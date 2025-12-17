@@ -1,0 +1,76 @@
+﻿<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="Site.master.cs"
+    Inherits="DemoBaseSeguridad_S15.Site" %>
+
+<!DOCTYPE html>
+<html lang="es">
+<head runat="server">
+    <title>Demo Seguridad Web</title>
+    <asp:ContentPlaceHolder ID="HeadContent" runat="server" />
+
+    <script type="text/javascript">
+        var sessionTimeoutSeconds = 0;
+        var loginRedirectUrl = "";
+        var warningSecondsBefore = 60;
+
+        function SessionWarning() {
+            var warningTime = (sessionTimeoutSeconds - warningSecondsBefore) * 1000;
+
+            if (warningTime > 0) {
+                setTimeout(function () {
+                    alert('Su sesión está por expirar. Presione Aceptar para continuar.');
+                }, warningTime);
+            }
+        }
+
+        function RedirectToLogin() {
+            var totalTime = sessionTimeoutSeconds * 1000;
+
+            setTimeout(function () {
+                window.location.href = loginRedirectUrl;
+            }, totalTime);
+        }
+
+        window.onload = function () {
+            SessionWarning();
+            RedirectToLogin();
+        };
+    </script>
+</head>
+
+<body>
+
+    <asp:Literal ID="ServerVarsLiteral" runat="server"></asp:Literal>
+
+    <form id="form1" runat="server">
+        
+        <asp:Menu ID="Menu1" runat="server"
+            Orientation="Horizontal"
+            StaticDisplayLevels="1"
+            MaximumDynamicDisplayLevels="1"
+            RenderingMode="List"
+            IncludeStyleBlock="false"
+            DataSourceID="SiteMapDataSource1">
+            <DataBindings>
+                <asp:MenuItemBinding DataMember="siteMapNode"
+                                     TextField="title"
+                                     NavigateUrlField="url" />
+            </DataBindings>
+        </asp:Menu>
+
+        <asp:SiteMapDataSource ID="SiteMapDataSource1" runat="server" />
+
+        <hr />
+
+        <asp:Label ID="lblUsuario" runat="server" Style="float:right; margin:10px; margin-right:20px;"></asp:Label>
+
+        <asp:LinkButton ID="btnLogout" runat="server"
+                    Text="Cerrar sesión"
+                    OnClick="btnLogout_Click"
+                    Style="float:right; margin:10px;" />
+
+        <asp:ContentPlaceHolder ID="MainContent" runat="server" />
+
+    </form>
+
+</body>
+</html>
